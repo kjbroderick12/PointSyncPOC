@@ -1,0 +1,129 @@
+﻿/* 2026 Design Tokens */
+:root {
+    --brand-primary: #6366f1; /* Modern Indigo */
+    --accent-glow: rgba(99, 102, 241, 0.15);
+    --bg-neutral: #f8fafc; /* Professional warm neutral */
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --radius-lg: 24px;
+    --radius-md: 12px;
+    --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+}
+
+/* Global Reset & Skeleton */
+body {
+    background-color: var(--bg-neutral);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--text-main);
+    margin: 0;
+    display: grid;
+    place-items: center; /* Modern CSS centering */
+    min-height: 100vh;
+}
+
+.workspace-frame {
+    width: 100%;
+    max-width: 1200px;
+    padding: 2rem;
+    animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Auth Module - Split Screen Logic */
+.login-shell {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+    max-width: 900px;
+    width: 100%;
+    display: flex;
+    overflow: hidden;
+}
+
+.login-brand {
+    background: #1e1b4b; /* Deep Indigo for authority */
+    color: #fff;
+    width: 45%;
+    padding: 3.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-family: 'Outfit', sans-serif;
+}
+
+.login-form-area {
+    width: 55%;
+    padding: 3.5rem;
+}
+
+/* Form Elements & Inputs */
+.custom-input {
+    border: 2px solid #f1f5f9;
+    background: #f8fafc;
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+    .custom-input:focus {
+        background: #fff;
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 4px var(--accent-glow);
+        outline: none;
+    }
+
+.btn-indigo {
+    background: var(--brand-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+    .btn-indigo:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+        color: #fff;
+    }
+
+/* Dashboard Elements for POC */
+.bento-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+}
+
+.status-card {
+    background: var(--card-bg);
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--brand-primary);
+    box-shadow: var(--shadow-soft);
+}
+
+/* Responsiveness without media queries where possible */
+@media (max-width: 768px) {
+    .login-shell {
+        flex-direction: column;
+        margin: 1rem;
+    }
+
+    .login-brand, .login-form-area {
+        width: 100%;
+        padding: 2rem;
+    }
+}
