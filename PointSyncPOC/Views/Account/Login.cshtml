@@ -1,5 +1,32 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model PointSyncPOC.ViewModels.UserViewModel
 @{
+    ViewData["Title"] = "Sync Authorization";
 }
+
+<div class="login-shell">
+    <div class="login-brand d-none d-md-flex">
+        <h1 class="display-5 fw-bold mb-3">PointSync<span style="color: #818cf8;">.</span></h1>
+        <p class="opacity-75">Automated parsing for Azure DevOps. Precision extraction, zero manual entry.</p>
+        <div class="mt-4 d-flex gap-2">
+            <span class="badge rounded-pill bg-white bg-opacity-10 px-3 py-2">POC v1.0</span>
+            <span class="badge rounded-pill bg-white bg-opacity-10 px-3 py-2">Internal Only</span>
+        </div>
+    </div>
+
+    <div class="login-form-area">
+        <div class="mb-5 text-center text-md-start">
+            <h4 class="fw-bold">Operator Login</h4>
+            <p class="text-muted small">Enter credentials to initialize the parsing terminal.</p>
+        </div>
+
+        <form asp-action="Login" method="post">
+            <div class="mb-4">
+                <label asp-for="Email" class="form-label small fw-semibold text-uppercase tracking-wider">Email Address</label>
+                <input asp-for="Email" class="form-control custom-input" placeholder="your email address" />
+            </div>
+            <button type="submit" class="btn btn-indigo w-100 fw-bold text-uppercase tracking-widest mt-2">
+                Initialize Sync
+            </button>
+        </form>
+    </div>
+</div>
