@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.SignalR;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PointSyncPOC.Models
@@ -8,13 +7,12 @@ namespace PointSyncPOC.Models
     {
         [Key]
         public int Id { get; set; }
-        
+
         [Required]
-        [ForeignKey("UserId")]
-        public int UserId { get; set; }
-        
+        public User User { get; set; } = null!; 
+
         [Required]
-        public string ABNumber { get; set; }
+        public string ABNumber { get; set; } = string.Empty;
 
         [Required]
         public int Points { get; set; }
