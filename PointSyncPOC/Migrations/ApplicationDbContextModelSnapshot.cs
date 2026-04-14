@@ -63,7 +63,20 @@ namespace PointSyncPOC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId");
+
                     b.ToTable("WorkItems");
+                });
+
+            modelBuilder.Entity("PointSyncPOC.Models.WorkItem", b =>
+                {
+                    b.HasOne("PointSyncPOC.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 #pragma warning restore 612, 618
         }

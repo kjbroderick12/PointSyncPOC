@@ -10,6 +10,8 @@ namespace PointSyncPOC.Models
         [Required]
         [EmailAddress]
         [StringLength(255)]
-        public string Email { get; set; }
+        public string Email { get; set; } = string.Empty;
+
+        public ICollection<WorkItem> WorkItems { get; set; } = new List<WorkItem>();
     }
 }
