@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PointSyncPOC.Data;
+using PointSyncPOC.Models;
 using PointSyncPOC.ViewModels;
 
 namespace PointSyncPOC.Controllers
@@ -25,10 +26,49 @@ namespace PointSyncPOC.Controllers
             {
                 ABNumber = w.ABNumber,
                 Points = w.Points,
-                DateCompleted = w.DateCompleted
+                DateCompleted = w.DateCompleted,
+                IsManual = w.IsManual
             }).ToList() ?? new List<WorkItemViewModel>();
 
             return View(model);
+        }
+
+        // GET: Create
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        // POST: Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(CreateWorkItemViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var user = await _context.Users.FirstOrDefaultAsync();
+
+            if (user == null)
+            {
+                return BadRequest("No user found.");
+            }
+
+            var workItem = new WorkItem
+            {
+                ABNumber = model.ABNumber,
+                Points = model.Points,
+                DateCompleted = model.DateCompleted ?? DateTime.Now,
+                User = user,
+                IsManual = true
+            };
+
+            _context.WorkItems.Add(workItem);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Index");
         }
     }
 }
