@@ -12,5 +12,8 @@ namespace PointSyncPOC.ViewModels
 
         [Required]
         public DateTime DateCompleted { get; set; }
+
+        [Required]
+        public bool IsManual { get; set; }
     }
 }

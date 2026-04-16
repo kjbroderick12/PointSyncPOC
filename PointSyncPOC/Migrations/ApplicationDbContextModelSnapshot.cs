@@ -55,6 +55,9 @@ namespace PointSyncPOC.Migrations
                     b.Property<DateTime>("DateCompleted")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<bool>("IsManual")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<int>("Points")
                         .HasColumnType("int");
 
@@ -71,12 +74,17 @@ namespace PointSyncPOC.Migrations
             modelBuilder.Entity("PointSyncPOC.Models.WorkItem", b =>
                 {
                     b.HasOne("PointSyncPOC.Models.User", "User")
-                        .WithMany()
+                        .WithMany("WorkItems")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PointSyncPOC.Models.User", b =>
+                {
+                    b.Navigation("WorkItems");
                 });
 #pragma warning restore 612, 618
         }
