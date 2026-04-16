@@ -1,22 +1,55 @@
 ﻿@model List<PointSyncPOC.ViewModels.WorkItemViewModel>
 
-@{
-    ViewData["Title"] = "Dashboard";
-}
-
 <div class="workspace-frame">
-    <h2 class="fw-bold mb-4">Your Work Items</h2>
 
-    @if (Model == null || !Model.Any())
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Your Work Items</h2>
+
+        <a asp-action="Create" class="btn btn-primary">
+            + Add Work Item
+        </a>
+    </div>
+
+    <!-- Manual Work Items -->
+    <h4 class="fw-bold mb-3">Manual Work Items</h4>
+
+    @if (!Model.Any(x => x.IsManual))
     {
         <div class="status-card">
-            <p class="text-muted">No completed work items found.</p>
+            <p class="text-muted">No manual work items found.</p>
         </div>
     }
     else
     {
         <div class="bento-grid">
-            @foreach (var item in Model)
+            @foreach (var item in Model.Where(x => x.IsManual))
+            {
+                <div class="status-card">
+                    <h5 class="fw-bold">@item.ABNumber</h5>
+                    <p class="mb-1"><strong>Points:</strong> @item.Points</p>
+                    <p class="text-muted small">
+                        Completed: @item.DateCompleted.ToShortDateString()
+                    </p>
+                </div>
+            }
+        </div>
+    }
+
+    <hr class="my-5" />
+
+    <!-- Automated Work Items -->
+    <h4 class="fw-bold mb-3">Automated Work Items</h4>
+
+    @if (!Model.Any(x => !x.IsManual))
+    {
+        <div class="status-card">
+            <p class="text-muted">No automated work items yet.</p>
+        </div>
+    }
+    else
+    {
+        <div class="bento-grid">
+            @foreach (var item in Model.Where(x => !x.IsManual))
             {
                 <div class="status-card">
                     <h5 class="fw-bold">@item.ABNumber</h5>
