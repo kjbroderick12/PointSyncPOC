@@ -8,6 +8,9 @@ namespace PointSyncPOC.Models
         [Key]
         public int Id { get; set; }
 
+        [ForeignKey("User")]
+        public int UserId { get; set; }
+
         [Required]
         public User User { get; set; } = null!; 
 
@@ -21,5 +24,7 @@ namespace PointSyncPOC.Models
         public DateTime DateCompleted { get; set; }
 
         public bool IsManual { get; set; } = false;
+
+        public string SourceTeam { get; set; } = string.Empty;
     }
 }
