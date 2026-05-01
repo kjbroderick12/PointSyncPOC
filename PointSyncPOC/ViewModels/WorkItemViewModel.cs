@@ -10,8 +10,7 @@ namespace PointSyncPOC.ViewModels
         [Required]
         public int Points { get; set; }
 
-        [Required]
-        public DateTime DateCompleted { get; set; }
+        public DateTime? DateCompleted { get; set; }
 
         [Required]
         public bool IsManual { get; set; }
