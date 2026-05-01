@@ -10,10 +10,18 @@
         </a>
     </div>
 
+    @{
+        var manual = Model?.Where(x => x.IsManual).ToList()
+                     ?? new List<PointSyncPOC.ViewModels.WorkItemViewModel>();
+
+        var automated = Model?.Where(x => !x.IsManual).ToList()
+                        ?? new List<PointSyncPOC.ViewModels.WorkItemViewModel>();
+    }
+
     <!-- Manual Work Items -->
     <h4 class="fw-bold mb-3">Manual Work Items</h4>
 
-    @if (!Model.Any(x => x.IsManual))
+    @if (!manual.Any())
     {
         <div class="status-card">
             <p class="text-muted">No manual work items found.</p>
@@ -22,13 +30,17 @@
     else
     {
         <div class="bento-grid">
-            @foreach (var item in Model.Where(x => x.IsManual))
+            @foreach (var item in manual)
             {
                 <div class="status-card">
                     <h5 class="fw-bold">@item.ABNumber</h5>
-                    <p class="mb-1"><strong>Points:</strong> @item.Points</p>
+
+                    <p class="mb-1">
+                        <strong>Points:</strong> @item.Points
+                    </p>
+
                     <p class="text-muted small">
-                        Completed: @item.DateCompleted.ToShortDateString()
+                        Completed: @(item.DateCompleted?.ToShortDateString() ?? "N/A")
                     </p>
                 </div>
             }
@@ -40,7 +52,7 @@
     <!-- Automated Work Items -->
     <h4 class="fw-bold mb-3">Automated Work Items</h4>
 
-    @if (!Model.Any(x => !x.IsManual))
+    @if (!automated.Any())
     {
         <div class="status-card">
             <p class="text-muted">No automated work items yet.</p>
@@ -49,16 +61,21 @@
     else
     {
         <div class="bento-grid">
-            @foreach (var item in Model.Where(x => !x.IsManual))
+            @foreach (var item in automated)
             {
                 <div class="status-card">
                     <h5 class="fw-bold">@item.ABNumber</h5>
-                    <p class="mb-1"><strong>Points:</strong> @item.Points</p>
+
+                    <p class="mb-1">
+                        <strong>Points:</strong> @item.Points
+                    </p>
+
                     <p class="text-muted small">
-                        Completed: @item.DateCompleted.ToShortDateString()
+                        Completed: @(item.DateCompleted?.ToShortDateString() ?? "N/A")
                     </p>
                 </div>
             }
         </div>
     }
+
 </div>
