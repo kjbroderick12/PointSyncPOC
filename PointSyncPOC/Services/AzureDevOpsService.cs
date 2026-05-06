@@ -93,10 +93,10 @@ public class AzureDevOpsService
             AssignedToEmail = TryGetString(fields, "System.AssignedTo", "uniqueName"),
 
             StoryPoints = ParseWorkEffort(
-                TryGetString(fields, "Custom.WorkEffort", null) 
+                TryGetString(fields, "Custom.WorkEffort", null)
             ),
 
-            CompletedDate = TryGetDate(fields, "Microsoft.VSTS.Common.ClosedDate")
+            CompletedDate = TryGetDate(fields, "System.ChangedDate")
         };
     }
 
@@ -116,24 +116,16 @@ public class AzureDevOpsService
     // WIQL
     private object BuildCompletedWorkItemsQuery(string userEmail)
     {
-        var startOfMonth = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1);
-        var startOfNextMonth = startOfMonth.AddMonths(1);
-
-        var start = startOfMonth.ToString("yyyy-MM-ddTHH:mm:ssZ");
-        var end = startOfNextMonth.ToString("yyyy-MM-ddTHH:mm:ssZ");
-
         return new
         {
             query = $@"
-SELECT [System.Id], [System.Title], [System.State], [Microsoft.VSTS.Common.ClosedDate]
+SELECT [System.Id], [System.Title], [System.State]
 FROM WorkItems
 WHERE
     [System.TeamProject] = '{_settings.Project}'
     AND [System.State] IN ('Done', 'Development Complete')
     AND [System.AssignedTo] = '{userEmail}'
-    AND [Microsoft.VSTS.Common.ClosedDate] >= '{start}'
-    AND [Microsoft.VSTS.Common.ClosedDate] < '{end}'
-ORDER BY [Microsoft.VSTS.Common.ClosedDate] DESC"
+ORDER BY [System.ChangedDate] DESC"
         };
     }
 
