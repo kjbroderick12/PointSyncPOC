@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using PointSyncPOC.Data;
 using PointSyncPOC.Configuration;
+using PointSyncPOC.Data;
+using PointSyncPOC.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,7 @@ builder.Services.AddScoped<DashboardService>();
 
 builder.Services.AddHttpClient<AzureDevOpsService>();
 builder.Services.Configure<AzureDevOpsSettings>(builder.Configuration.GetSection("AzureDevOps"));
+builder.Services.AddScoped<AzureSyncService>();
 
 builder.Services.AddMemoryCache();
 
