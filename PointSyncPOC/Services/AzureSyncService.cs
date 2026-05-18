@@ -10,7 +10,9 @@ namespace PointSyncPOC.Services
         private readonly ApplicationDbContext _context;
         private readonly AzureDevOpsService _azure;
 
-        public AzureSyncService(ApplicationDbContext context, AzureDevOpsService azure)
+        public AzureSyncService(
+            ApplicationDbContext context,
+            AzureDevOpsService azure)
         {
             _context = context;
             _azure = azure;
@@ -37,9 +39,7 @@ namespace PointSyncPOC.Services
 
             var azureItems = await GetAzureItemsForUserAsync(user.Email);
 
-            var filteredItems = FilterItems(azureItems, user.Email);
-
-            AddNewWorkItems(user, filteredItems);
+            AddNewWorkItems(user, azureItems);
         }
 
         private async Task<List<WorkItemDto>> GetAzureItemsForUserAsync(string email)
@@ -47,40 +47,29 @@ namespace PointSyncPOC.Services
             return await _azure.GetCompletedWorkItemsAsync(email);
         }
 
-        private List<WorkItemDto> FilterItems(List<WorkItemDto> items, string email)
-        {
-            var pacificZone = TimeZoneInfo.FindSystemTimeZoneById("Pacific Standard Time");
-
-            // Month start in PT
-            var startLocal = new DateTime(DateTime.UtcNow.Year, 3, 1, 0, 0, 0);
-            var endLocal = startLocal.AddMonths(1).AddHours(3);
-
-            var startUtc = TimeZoneInfo.ConvertTimeToUtc(startLocal, pacificZone);
-            var endUtc = TimeZoneInfo.ConvertTimeToUtc(endLocal, pacificZone);
-
-            return items
-                .Where(x =>
-                    x.AssignedToEmail != null &&
-                    x.AssignedToEmail.Equals(email, StringComparison.OrdinalIgnoreCase) &&
-                    x.CompletedDate.HasValue &&
-                    x.CompletedDate >= startUtc &&
-                    x.CompletedDate < endUtc)
-                .ToList();
-        }
-
         private void AddNewWorkItems(User user, List<WorkItemDto> items)
         {
-            foreach (var item in items)
+            var filteredItems = items
+                .Where(x =>
+                    x.AssignedToEmail != null &&
+                    x.AssignedToEmail.Equals(
+                        user.Email,
+                        StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            foreach (var item in filteredItems)
             {
-                var exists = user.WorkItems.Any(w =>
-                    w.ABNumber == item.Id.ToString());
+                var abNumber = item.Id.ToString();
+
+                var exists = user.WorkItems
+                    .Any(w => w.ABNumber == abNumber);
 
                 if (exists)
                     continue;
 
                 user.WorkItems.Add(new WorkItem
                 {
-                    ABNumber = item.Id.ToString(),
+                    ABNumber = abNumber,
                     Points = item.StoryPoints ?? 0,
                     DateCompleted = item.CompletedDate ?? DateTime.UtcNow,
                     IsManual = false,
