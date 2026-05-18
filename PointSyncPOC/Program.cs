@@ -20,6 +20,7 @@ builder.Services.AddHttpClient<AzureDevOpsService>();
 builder.Services.Configure<AzureDevOpsSettings>(builder.Configuration.GetSection("AzureDevOps"));
 builder.Services.AddScoped<AzureSyncService>();
 builder.Services.AddHostedService<AzureSyncBackgroundService>();
+builder.Services.AddScoped<WorkItemService>();
 
 builder.Services.AddMemoryCache();
 
