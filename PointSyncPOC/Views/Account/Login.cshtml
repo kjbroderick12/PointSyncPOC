@@ -3,30 +3,79 @@
     ViewData["Title"] = "Sync Authorization";
 }
 
-<div class="login-shell">
-    <div class="login-brand d-none d-md-flex">
-        <h1 class="display-5 fw-bold mb-3">PointSync<span style="color: #818cf8;">.</span></h1>
-        <p class="opacity-75">Automated parsing for Azure DevOps. Precision extraction, zero manual entry.</p>
-        <div class="mt-4 d-flex gap-2">
-            <span class="badge rounded-pill bg-white bg-opacity-10 px-3 py-2">POC v1.0</span>
-            <span class="badge rounded-pill bg-white bg-opacity-10 px-3 py-2">Internal Only</span>
-        </div>
-    </div>
+<div class="d-flex align-items-center justify-content-center min-vh-100 w-100 p-4"
+     style="background: radial-gradient(circle at top right, #1e1b4b, #09090b); font-family: system-ui, -apple-system, sans-serif;">
+    
+    <div class="position-relative w-100" style="max-width: 440px;">
+        
+        <!-- Ambient Background Glow Effects -->
+        <div class="position-absolute rounded-circle opacity-20 blur-3xl" style="top: -60px; left: -60px; width: 200px; height: 200px; background: #6366f1; filter: blur(80px); pointer-events: none;"></div>
+        <div class="position-absolute rounded-circle opacity-10 blur-3xl" style="bottom: -40px; right: -40px; width: 200px; height: 200px; background: #ec4899; filter: blur(80px); pointer-events: none;"></div>
 
-    <div class="login-form-area">
-        <div class="mb-5 text-center text-md-start">
-            <h4 class="fw-bold">Operator Login</h4>
-            <p class="text-muted small">Enter credentials to initialize the parsing terminal.</p>
-        </div>
+        <!-- Main Glassmorphism UI Card -->
+        <div class="card border-0 p-4 p-sm-5 rounded-4 position-relative overflow-hidden shadow-2xl"
+             style="background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08) !important;">
+            
+            <!-- Decorative Accent Strip -->
+            <div class="position-absolute top-0 start-0 end-0" style="height: 2px; background: linear-gradient(to right, transparent, #6366f1, #a855f7, transparent);"></div>
 
-        <form asp-action="Login" method="post">
-            <div class="mb-4">
-                <label asp-for="Email" class="form-label small fw-semibold text-uppercase tracking-wider">Email Address</label>
-                <input asp-for="Email" class="form-control custom-input" placeholder="your email address" />
+            <!-- Header Interface -->
+            <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom border-secondary border-opacity-20">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-arrow-repeat" style="color: #67e8f9; animation: spin 4s linear infinite;"></i>
+                    <span class="text-uppercase text-secondary tracking-wider" style="font-size: 0.75rem; color: #94a3b8 !important; font-weight: 600;">
+                        Azure DevOps Sync
+                    </span>
+                </div>
+                <span class="badge bg-white bg-opacity-5 text-muted border border-secondary border-opacity-10 px-2 py-1" style="font-size: 0.65rem;">
+                    POC v1.0
+                </span>
             </div>
-            <button type="submit" class="btn btn-indigo w-100 fw-bold text-uppercase tracking-widest mt-2">
-                Initialize Sync
-            </button>
-        </form>
+
+            <!-- Title & Prompt Details -->
+            <div class="mb-4">
+                <h3 class="fw-bold text-white tracking-tight mb-1">Connect Your Account</h3>
+                <p class="small text-secondary mb-0" style="color: #94a3b8 !important;">Authorize PointSync to import your completed work items.</p>
+            </div>
+
+            <!-- Form Payload Area -->
+            <form asp-action="Login" method="post">
+                <div class="mb-4 position-relative">
+                    <label asp-for="Email" class="form-label text-secondary small fw-semibold text-uppercase tracking-wider mb-2" style="font-size: 0.7rem; color: #a5b4fc !important;">
+                        Azure DevOps Email Address
+                    </label>
+                    
+                    <!-- Fully white input group container to keep autofill colors unified -->
+                    <div class="input-group rounded-3 overflow-hidden bg-white" style="border: 1px solid rgba(255, 255, 255, 0.25);">
+                        <span class="input-group-text border-0 bg-white text-muted ps-3 pe-0">
+                            <i class="bi bi-envelope-fill small" style="color: #64748b;"></i>
+                        </span>
+                        <input asp-for="Email"
+                               class="form-control border-0 bg-white text-dark py-2-5 shadow-none"
+                               placeholder="name@company.com"
+                               style="font-size: 0.9rem;" />
+                    </div>
+                </div>
+
+                <!-- Core Trigger Button -->
+                <button type="submit" class="btn w-100 fw-bold text-uppercase tracking-wider py-3 position-relative overflow-hidden group transition-all" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border: none; color: #fff; font-size: 0.8rem; border-radius: 8px; box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);">
+                    Link & Sync Boards
+                </button>
+            </form>
+        </div>
+
+        <!-- Bottom Subtext -->
+        <div class="text-center mt-3 font-monospace text-muted" style="font-size: 0.65rem; color: #64748b !important;">
+            <span><i class="bi bi-shield-lock-fill me-1"></i> Secure Connection</span>
+        </div>
+        
     </div>
 </div>
+
+<style>
+    @@keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+</style>
