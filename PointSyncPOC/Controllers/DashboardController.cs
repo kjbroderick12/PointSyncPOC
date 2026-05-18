@@ -1,7 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PointSyncPOC.Data;
-using PointSyncPOC.Models;
 using PointSyncPOC.Services;
 using PointSyncPOC.ViewModels;
 
@@ -10,20 +7,21 @@ namespace PointSyncPOC.Controllers
     public class DashboardController : Controller
     {
         private readonly DashboardService _dashboardService;
-        private readonly ApplicationDbContext _context;
+        private readonly WorkItemService _workItemService;
 
         public DashboardController(
             DashboardService dashboardService,
-            ApplicationDbContext context)
+            WorkItemService workItemService)
         {
             _dashboardService = dashboardService;
-            _context = context;
+            _workItemService = workItemService;
         }
 
         public async Task<IActionResult> Index()
         {
-            // TEMP until auth exists
-            var userEmail = "kjbroderick12@gmail.com";
+            // TEMP until auth exists. Replace with Azure DevOps email.
+            var userEmail = "test@gmail.com";
+
             var model = await _dashboardService.GetDashboardAsync(userEmail);
 
             return View(model);
@@ -45,37 +43,12 @@ namespace PointSyncPOC.Controllers
                 return View(model);
             }
 
-            // TEMP until auth exists
-            var userEmail = "kjbroderick12@gmail.com";
+            // TEMP until auth exists. Replace with Azure DevOps email. 
+            var userEmail = "test@gmail.com";
 
-            var user = await _context.Users
-                .FirstOrDefaultAsync(u => u.Email == userEmail);
-
-            // Auto-create user for POC
-            if (user == null)
-            {
-                user = new User
-                {
-                    Email = userEmail
-                };
-
-                _context.Users.Add(user);
-
-                await _context.SaveChangesAsync();
-            }
-
-            var workItem = new WorkItem
-            {
-                ABNumber = model.ABNumber,
-                Points = model.Points,
-                DateCompleted = model.DateCompleted ?? DateTime.UtcNow,
-                User = user,
-                IsManual = true
-            };
-
-            _context.WorkItems.Add(workItem);
-
-            await _context.SaveChangesAsync();
+            await _workItemService.CreateManualWorkItemAsync(
+                userEmail,
+                model);
 
             return RedirectToAction(nameof(Index));
         }
