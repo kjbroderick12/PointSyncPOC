@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Options;
 using PointSyncPOC.Configuration;
 using PointSyncPOC.DTOs;
+using PointSyncPOC.Services;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
@@ -22,10 +23,12 @@ public class AzureDevOpsService
     {
         var ids = await GetCompletedWorkItemIdsAsync(userEmail);
 
-        return ids.Any()
-            ? await GetWorkItemDetailsAsync(ids)
-            : new List<WorkItemDto>();
+        if (!ids.Any())
+            return new List<WorkItemDto>();
 
+        var items = await GetWorkItemDetailsAsync(ids);
+
+        return items;
     }
 
     private async Task<List<int>> GetCompletedWorkItemIdsAsync(string userEmail)
@@ -40,19 +43,17 @@ public class AzureDevOpsService
 
         using var doc = JsonDocument.Parse(json);
 
-        return doc.RootElement
-            .GetProperty("workItems")
+        if (!doc.RootElement.TryGetProperty("workItems", out var workItems))
+            return new List<int>();
+
+        return workItems
             .EnumerateArray()
             .Select(x => x.GetProperty("id").GetInt32())
             .ToList();
     }
 
-    // Get Details (Org-Level)
     private async Task<List<WorkItemDto>> GetWorkItemDetailsAsync(List<int> ids)
     {
-        if (ids == null || !ids.Any())
-            return new List<WorkItemDto>();
-
         const int batchSize = 100;
         var results = new List<WorkItemDto>();
 
@@ -69,17 +70,28 @@ public class AzureDevOpsService
 
             if (doc.RootElement.TryGetProperty("value", out var items))
             {
-                results.AddRange(
-                    items.EnumerateArray()
-                         .Select(MapToDto)
-                );
+                results.AddRange(items.EnumerateArray().Select(MapToDto));
             }
         }
 
         return results;
     }
 
-    // Mapping
+    private object BuildCompletedWorkItemsQuery(string userEmail)
+    {
+        return new
+        {
+            query = $@"
+SELECT [System.Id]
+FROM WorkItems
+WHERE
+    [System.TeamProject] = '{_settings.Project}'
+    AND [System.State] IN ('Done', 'Development Complete')
+    AND [System.AssignedTo] = '{userEmail}'
+ORDER BY [System.ChangedDate] DESC"
+        };
+    }
+
     private WorkItemDto MapToDto(JsonElement item)
     {
         if (!item.TryGetProperty("fields", out var fields))
@@ -100,7 +112,6 @@ public class AzureDevOpsService
         };
     }
 
-    // Work Effort Parser
     private int? ParseWorkEffort(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -113,23 +124,6 @@ public class AzureDevOpsService
             : null;
     }
 
-    // WIQL
-    private object BuildCompletedWorkItemsQuery(string userEmail)
-    {
-        return new
-        {
-            query = $@"
-SELECT [System.Id], [System.Title], [System.State]
-FROM WorkItems
-WHERE
-    [System.TeamProject] = '{_settings.Project}'
-    AND [System.State] IN ('Done', 'Development Complete')
-    AND [System.AssignedTo] = '{userEmail}'
-ORDER BY [System.ChangedDate] DESC"
-        };
-    }
-
-    // Helpers
     private HttpRequestMessage CreatePostRequest(string url, object body)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, url)
@@ -167,7 +161,6 @@ ORDER BY [System.ChangedDate] DESC"
         return new AuthenticationHeaderValue("Basic", token);
     }
 
-    // Field Helpers
     private string? TryGetString(JsonElement fields, string fieldName, string? subProperty)
     {
         if (!fields.TryGetProperty(fieldName, out var field))

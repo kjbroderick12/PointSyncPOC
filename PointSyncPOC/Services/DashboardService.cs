@@ -13,38 +13,26 @@ namespace PointSyncPOC.Services
             _context = context;
         }
 
-        public async Task<List<WorkItemViewModel>> GetDashboardAsync(
-            string userEmail)
+        public async Task<List<WorkItemViewModel>> GetDashboardAsync(string userEmail)
         {
-            var user = await _context.Users
-                .Include(u => u.WorkItems)
-                .FirstOrDefaultAsync(u => u.Email == userEmail);
+            var userId = await _context.Users
+                .Where(u => u.Email == userEmail)
+                .Select(u => u.Id)
+                .FirstOrDefaultAsync();
 
-            if (user == null)
-            {
+            if (userId == 0)
                 return new List<WorkItemViewModel>();
-            }
 
-            var pacificZone = TimeZoneInfo.FindSystemTimeZoneById(
-                "Pacific Standard Time");
+            var (startUtc, endUtc) = DateRangeHelper.GetCurrentMonthUtc();
 
-            // TEMP hardcoded month for testing
-            var startLocal = new DateTime(2026, 3, 1, 0, 0, 0);
-            var endLocal = startLocal.AddMonths(1);
-
-            var startUtc = TimeZoneInfo.ConvertTimeToUtc(
-                startLocal,
-                pacificZone);
-
-            var endUtc = TimeZoneInfo.ConvertTimeToUtc(
-                endLocal,
-                pacificZone);
-
-            return user.WorkItems
+            return await _context.WorkItems
+                .AsNoTracking()
                 .Where(w =>
+                    w.UserId == userId &&
                     w.DateCompleted.HasValue &&
                     w.DateCompleted >= startUtc &&
                     w.DateCompleted < endUtc)
+                .OrderByDescending(w => w.DateCompleted)
                 .Select(w => new WorkItemViewModel
                 {
                     ABNumber = w.ABNumber,
@@ -52,8 +40,7 @@ namespace PointSyncPOC.Services
                     DateCompleted = w.DateCompleted,
                     IsManual = w.IsManual
                 })
-                .OrderByDescending(w => w.DateCompleted)
-                .ToList();
+                .ToListAsync();
         }
     }
 }
