@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PointSyncPOC.ViewModels;
 using PointSyncPOC.Data;
 using PointSyncPOC.Models;
+using Microsoft.AspNetCore.Http;
 
 namespace PointSyncPOC.Controllers
 {
@@ -44,6 +45,8 @@ namespace PointSyncPOC.Controllers
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
             }
+
+            HttpContext.Session.SetString("UserEmail", user.Email);
 
             return RedirectToAction("Index", "Dashboard");
         }

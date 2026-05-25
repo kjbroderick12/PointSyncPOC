@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using PointSyncPOC.Services;
 using PointSyncPOC.ViewModels;
+using Microsoft.AspNetCore.Http;
 
 namespace PointSyncPOC.Controllers
 {
@@ -19,8 +20,12 @@ namespace PointSyncPOC.Controllers
 
         public async Task<IActionResult> Index()
         {
-            // TEMP until auth exists. Replace with Azure DevOps email.
-            var userEmail = "test@gmail.com";
+            var userEmail = HttpContext.Session.GetString("UserEmail");
+
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return RedirectToAction("Login", "Account");
+            }
 
             var model = await _dashboardService.GetDashboardAsync(userEmail);
 
@@ -33,7 +38,6 @@ namespace PointSyncPOC.Controllers
             return View();
         }
 
-        // POST: Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CreateWorkItemViewModel model)
@@ -43,8 +47,12 @@ namespace PointSyncPOC.Controllers
                 return View(model);
             }
 
-            // TEMP until auth exists. Replace with Azure DevOps email. 
-            var userEmail = "test@gmail.com";
+            var userEmail = HttpContext.Session.GetString("UserEmail");
+
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return RedirectToAction("Login", "Account");
+            }
 
             await _workItemService.CreateManualWorkItemAsync(
                 userEmail,
