@@ -20,9 +20,7 @@ namespace PointSyncPOC.Services
 
         public async Task SyncAllUsersAsync()
         {
-            var users = await _context.Users
-                .Include(u => u.WorkItems)
-                .ToListAsync();
+            var users = await _context.Users.ToListAsync();
 
             foreach (var user in users)
             {
@@ -37,43 +35,30 @@ namespace PointSyncPOC.Services
             if (string.IsNullOrWhiteSpace(user.Email))
                 return;
 
-            var azureItems = await GetAzureItemsForUserAsync(user.Email);
+            var azureItems = await _azure.GetCompletedWorkItemsAsync(user.Email);
 
-            AddNewWorkItems(user, azureItems);
-        }
-
-        private async Task<List<WorkItemDto>> GetAzureItemsForUserAsync(string email)
-        {
-            return await _azure.GetCompletedWorkItemsAsync(email);
-        }
-
-        private void AddNewWorkItems(User user, List<WorkItemDto> items)
-        {
-            var filteredItems = items
-                .Where(x =>
-                    x.AssignedToEmail != null &&
-                    x.AssignedToEmail.Equals(
-                        user.Email,
-                        StringComparison.OrdinalIgnoreCase))
-                .ToList();
-
-            foreach (var item in filteredItems)
+            foreach (var item in azureItems)
             {
-                var abNumber = item.Id.ToString();
-
-                var exists = user.WorkItems
-                    .Any(w => w.ABNumber == abNumber);
-
-                if (exists)
+                if (!item.CompletedDate.HasValue)
                     continue;
 
-                user.WorkItems.Add(new WorkItem
+                var abNumber = item.Id.ToString();
+
+                var existing = await _context.WorkItems.FirstOrDefaultAsync(w =>
+                    w.UserId == user.Id &&
+                    w.ABNumber == abNumber);
+
+                if (existing != null)
+                    continue;
+
+                _context.WorkItems.Add(new WorkItem
                 {
+                    UserId = user.Id,
                     ABNumber = abNumber,
                     Points = item.StoryPoints ?? 0,
-                    DateCompleted = item.CompletedDate ?? DateTime.UtcNow,
+                    DateCompleted = DateTime.SpecifyKind(item.CompletedDate.Value, DateTimeKind.Utc),
                     IsManual = false,
-                    User = user
+                    SourceTeam = string.Empty
                 });
             }
         }
