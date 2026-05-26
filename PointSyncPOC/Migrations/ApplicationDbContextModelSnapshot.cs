@@ -22,6 +22,22 @@ namespace PointSyncPOC.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("PointSyncPOC.Models.SyncStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("LastSyncTimeUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SyncStatus");
+                });
+
             modelBuilder.Entity("PointSyncPOC.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -52,7 +68,8 @@ namespace PointSyncPOC.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<DateTime>("DateCompleted")
+                    b.Property<DateTime?>("DateCompleted")
+                        .IsRequired()
                         .HasColumnType("datetime(6)");
 
                     b.Property<bool>("IsManual")
