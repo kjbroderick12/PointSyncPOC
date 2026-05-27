@@ -1,9 +1,11 @@
-﻿@model List<PointSyncPOC.ViewModels.WorkItemViewModel>
+﻿@model PointSyncPOC.ViewModels.DashboardViewModel
 @using PointSyncPOC.ViewModels
 
 @{
     ViewData["Title"] = "Dashboard";
-    var items = Model ?? new List<WorkItemViewModel>();
+
+    var items = Model?.WorkItems ?? new List<WorkItemViewModel>();
+
     var manual = items.Where(x => x.IsManual).ToList();
     var automated = items.Where(x => !x.IsManual).ToList();
 
@@ -12,30 +14,52 @@
     var automatedPoints = automated.Sum(x => x.Points);
     var totalItems = items.Count;
 
-    void RenderSimpleWorkItems(List<WorkItemViewModel> sectionItems, string emptyMessage, string accentColor)
+    void RenderSimpleWorkItems(
+        List<WorkItemViewModel> sectionItems,
+        string emptyMessage,
+        string accentColor)
     {
         if (!sectionItems.Any())
         {
-            <div class="card border-0 p-4 text-center rounded-3 mb-4" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05) !important;">
-                <p class="text-secondary small mb-0">@emptyMessage</p>
+            <div class="card border-0 p-4 text-center rounded-3 mb-4"
+                 style="background: rgba(255, 255, 255, 0.02);
+                border: 1px solid rgba(255, 255, 255, 0.05) !important;">
+
+                <p class="text-secondary small mb-0">
+                    @emptyMessage
+                </p>
             </div>
+
             return;
         }
 
         <div class="d-flex flex-column gap-3 mb-4">
             @foreach (var item in sectionItems)
             {
-                <div class="card border-0 rounded-3" style="background: rgba(255, 255, 255, 0.03); border-left: 3px solid @accentColor !important; border-top: 1px solid rgba(255,255,255,0.05) !important; border-right: 1px solid rgba(255,255,255,0.05) !important; border-bottom: 1px solid rgba(255,255,255,0.05) !important;">
+                <div class="card border-0 rounded-3"
+                     style="background: rgba(255, 255, 255, 0.03);
+                    border-left: 3px solid @accentColor !important;
+                    border: 1px solid rgba(255,255,255,0.05) !important;">
+
                     <div class="card-body p-3 d-flex justify-content-between align-items-center">
+
                         <div>
-                            <span class="fw-bold text-white d-block">Task #@item.ABNumber</span>
-                            <small class="text-secondary" style="font-size: 0.8rem;">
-                                Finished on: @(item.DateCompleted?.ToShortDateString() ?? "Not set")
+                            <span class="fw-bold text-white d-block">
+                                Task #@item.ABNumber
+                            </span>
+
+                            <small class="text-secondary"
+                                   style="font-size: 0.8rem;">
+
+                                Finished on:
+                                @(item.DateCompleted?.ToShortDateString() ?? "Not set")
                             </small>
                         </div>
-                        <span class="badge bg-white bg-opacity-10 text-white border border-secondary border-opacity-10 px-2.5 py-1.5 fw-semibold">
+
+                        <span class="badge bg-white bg-opacity-10 text-white border border-secondary border-opacity-10 px-2 py-1 fw-semibold">
                             @item.Points pts
                         </span>
+
                     </div>
                 </div>
             }
@@ -43,81 +67,196 @@
     }
 }
 
-<div class="w-100 min-vh-100 p-4 p-md-5 position-relative overflow-hidden" style="background: radial-gradient(circle at top right, #1e1b4b, #09090b);">
-    
+<div class="w-100 min-vh-100 p-4 p-md-5 position-relative overflow-hidden"
+     style="background: radial-gradient(circle at top right, #1e1b4b, #09090b);">
+
     <!-- Ambient Glows -->
-    <div class="position-absolute rounded-circle opacity-10 blur-3xl" style="top: -100px; right: -100px; width: 400px; height: 400px; background: #6366f1; filter: blur(120px); pointer-events: none;"></div>
-    <div class="position-absolute rounded-circle opacity-5 blur-3xl" style="bottom: -100px; left: -100px; width: 400px; height: 400px; background: #ec4899; filter: blur(120px); pointer-events: none;"></div>
+    <div class="position-absolute rounded-circle opacity-10 blur-3xl"
+         style="top: -100px;
+        right: -100px;
+        width: 400px;
+        height: 400px;
+        background: #6366f1;
+        filter: blur(120px);
+        pointer-events: none;">
+    </div>
+
+    <div class="position-absolute rounded-circle opacity-5 blur-3xl"
+         style="bottom: -100px;
+        left: -100px;
+        width: 400px;
+        height: 400px;
+        background: #ec4899;
+        filter: blur(120px);
+        pointer-events: none;">
+    </div>
 
     <div class="container-xxl p-0">
+
         <!-- Header -->
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-5 border-bottom border-secondary border-opacity-20 pb-4">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4 border-bottom border-secondary border-opacity-20 pb-4">
+
             <div>
-                <h2 class="fw-bold text-white tracking-tight mb-1">Points Overview</h2>
-                <p class="text-secondary small mb-0">How PointSync is tracking your progress.</p>
+
+                <h2 class="fw-bold text-white mb-1">
+                    Points Overview
+                </h2>
+
+                <p class="text-secondary small mb-1">
+                    How PointSync is tracking your progress.
+                </p>
+
+                <!-- Sync Status -->
+                <div class="d-flex align-items-center gap-2 mt-2">
+
+                    <i class="bi bi-arrow-repeat text-secondary small"></i>
+
+                    <p class="text-secondary small mb-0">
+                        Last synced:
+
+                        <span class="text-white">
+                            @(Model.LastSyncTimeUtc?.ToLocalTime().ToString("MMM dd, yyyy h:mm tt") ?? "Never")
+                        </span>
+                    </p>
+
+                </div>
+
             </div>
-            <a asp-action="Create" class="btn text-white fw-bold px-4 py-2.5" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border: none; border-radius: 8px; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.25);">
-                <i class="bi bi-plus-lg me-1"></i> Add Task Manually
+
+            <a asp-action="Create"
+                   class="btn text-white fw-bold px-4 py-2"
+                   style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+                border: none;
+                border-radius: 8px;">
+
+                <i class="bi bi-plus-lg me-1"></i>
+                Add Task Manually
+
             </a>
+
         </div>
 
         <!-- Stats Section -->
         <div class="row g-3 mb-5">
+
             <div class="col-6 col-lg-3">
-                <div class="card h-100 border-0 p-3 rounded-4 shadow-sm" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08) !important; backdrop-filter: blur(10px);">
-                    <small class="text-secondary text-uppercase fw-semibold tracking-wider" style="font-size: 0.65rem;">Total Points</small>
-                    <h2 class="fw-extrabold text-white mt-1 mb-0">@totalPoints</h2>
+                <div class="card h-100 border-0 p-3 rounded-4"
+                     style="background: rgba(255,255,255,0.04);">
+
+                    <small class="text-secondary">
+                        Total Points
+                    </small>
+
+                    <h2 class="text-white">
+                        @totalPoints
+                    </h2>
+
                 </div>
             </div>
+
             <div class="col-6 col-lg-3">
-                <div class="card h-100 border-0 p-3 rounded-4 shadow-sm" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08) !important; border-left: 3px solid #6366f1 !important; backdrop-filter: blur(10px);">
-                    <small class="text-secondary text-uppercase fw-semibold tracking-wider" style="font-size: 0.65rem; color: #a5b4fc !important;">Manual Entries</small>
-                    <h2 class="fw-extrabold text-white mt-1 mb-0">@manualPoints</h2>
+                <div class="card h-100 border-0 p-3 rounded-4"
+                     style="background: rgba(255,255,255,0.04);">
+
+                    <small class="text-secondary">
+                        Manual Entries
+                    </small>
+
+                    <h2 class="text-white">
+                        @manualPoints
+                    </h2>
+
                 </div>
             </div>
+
             <div class="col-6 col-lg-3">
-                <div class="card h-100 border-0 p-3 rounded-4 shadow-sm" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08) !important; border-left: 3px solid #10b981 !important; backdrop-filter: blur(10px);">
-                    <small class="text-secondary text-uppercase fw-semibold tracking-wider" style="font-size: 0.65rem; color: #a7f3d0 !important;">Auto-Synced</small>
-                    <h2 class="fw-extrabold text-white mt-1 mb-0">@automatedPoints</h2>
+                <div class="card h-100 border-0 p-3 rounded-4"
+                     style="background: rgba(255,255,255,0.04);">
+
+                    <small class="text-secondary">
+                        Auto-Synced
+                    </small>
+
+                    <h2 class="text-white">
+                        @automatedPoints
+                    </h2>
+
                 </div>
             </div>
+
             <div class="col-6 col-lg-3">
-                <div class="card h-100 border-0 p-3 rounded-4 shadow-sm" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08) !important; backdrop-filter: blur(10px);">
-                    <small class="text-secondary text-uppercase fw-semibold tracking-wider" style="font-size: 0.65rem;">Total Tasks</small>
-                    <h2 class="fw-extrabold text-white mt-1 mb-0">@totalItems</h2>
+                <div class="card h-100 border-0 p-3 rounded-4"
+                     style="background: rgba(255,255,255,0.04);">
+
+                    <small class="text-secondary">
+                        Total Tasks
+                    </small>
+
+                    <h2 class="text-white">
+                        @totalItems
+                    </h2>
+
                 </div>
             </div>
+
         </div>
 
         <!-- Info Banner -->
-        <div class="card border-0 p-3 rounded-3 mb-5 d-flex flex-row justify-content-between align-items-center" style="background: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.15) !important;">
+        <div class="card border-0 p-3 rounded-3 mb-5"
+             style="background: rgba(99,102,241,0.05);
+            border: 1px solid rgba(99,102,241,0.15) !important;">
+
             <div class="small text-secondary">
-                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-20 me-2">Daily Update</span>
-                PointSync automatically checks for new work every morning at <span class="text-white">3:00 AM Pacific</span>
+
+                <span class="badge bg-info bg-opacity-10 text-info me-2">
+                    Daily Update
+                </span>
+
+                PointSync checks for new work every morning at
+
+                <span class="text-white">
+                    3:00 AM Pacific
+                </span>
+
             </div>
         </div>
 
         <!-- Task Lists -->
         <div class="row g-4">
+
+            <!-- Manual -->
             <div class="col-12 col-lg-6">
-                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom border-secondary border-opacity-10 pb-2">
-                    <h6 class="fw-bold text-uppercase text-secondary tracking-wider mb-0" style="font-size: 0.75rem; color: #a5b4fc !important;">Manual Additions</h6>
-                    <span class="badge rounded-pill bg-white bg-opacity-5 border border-secondary border-opacity-10 text-secondary">@manual.Count</span>
-                </div>
+
+                <h6 class="text-secondary">
+                    Manual Additions (@manual.Count)
+                </h6>
+
                 @{
-                    RenderSimpleWorkItems(manual, "No manual tasks added yet.", "#6366f1");
+                    RenderSimpleWorkItems(
+                        manual,
+                        "No manual tasks added yet.",
+                        "#6366f1");
                 }
+
             </div>
 
+            <!-- Automated -->
             <div class="col-12 col-lg-6">
-                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom border-secondary border-opacity-10 pb-2">
-                    <h6 class="fw-bold text-uppercase text-secondary tracking-wider mb-0" style="font-size: 0.75rem; color: #a7f3d0 !important;">Automatically Synced</h6>
-                    <span class="badge rounded-pill bg-white bg-opacity-5 border border-secondary border-opacity-10 text-secondary">@automated.Count</span>
-                </div>
+
+                <h6 class="text-secondary">
+                    Automatically Synced (@automated.Count)
+                </h6>
+
                 @{
-                    RenderSimpleWorkItems(automated, "No tasks have been synced automatically yet.", "#10b981");
+                    RenderSimpleWorkItems(
+                        automated,
+                        "No tasks have been synced yet.",
+                        "#10b981");
                 }
+
             </div>
+
         </div>
+
     </div>
 </div>
