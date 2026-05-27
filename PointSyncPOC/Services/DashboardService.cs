@@ -13,7 +13,7 @@ namespace PointSyncPOC.Services
             _context = context;
         }
 
-        public async Task<List<WorkItemViewModel>> GetDashboardAsync(string userEmail)
+        public async Task<DashboardViewModel> GetDashboardAsync(string userEmail)
         {
             var userId = await _context.Users
                 .Where(u => u.Email == userEmail)
@@ -21,11 +21,13 @@ namespace PointSyncPOC.Services
                 .FirstOrDefaultAsync();
 
             if (userId == 0)
-                return new List<WorkItemViewModel>();
+            {
+                return new DashboardViewModel();
+            }
 
             var (startUtc, endUtc) = DateRangeHelper.GetCurrentMonthUtc();
 
-            return await _context.WorkItems
+            var workItems = await _context.WorkItems
                 .AsNoTracking()
                 .Where(w =>
                     w.UserId == userId &&
@@ -41,6 +43,16 @@ namespace PointSyncPOC.Services
                     IsManual = w.IsManual
                 })
                 .ToListAsync();
+
+            var syncStatus = await _context.SyncStatus
+                .AsNoTracking()
+                .FirstOrDefaultAsync();
+
+            return new DashboardViewModel
+            {
+                WorkItems = workItems,
+                LastSyncTimeUtc = syncStatus?.LastSyncTimeUtc
+            };
         }
     }
 }

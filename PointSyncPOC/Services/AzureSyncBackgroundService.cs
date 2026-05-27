@@ -1,6 +1,9 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using PointSyncPOC.Data;
+using PointSyncPOC.Models;
 
 namespace PointSyncPOC.Services
 {
@@ -36,7 +39,10 @@ namespace PointSyncPOC.Services
                 try
                 {
                     var nowUtc = DateTime.UtcNow;
-                    var nowPacific = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, PacificTime);
+
+                    var nowPacific = TimeZoneInfo.ConvertTimeFromUtc(
+                        nowUtc,
+                        PacificTime);
 
                     var scheduledTime = nowPacific.Date.Add(RunTime);
 
@@ -53,7 +59,26 @@ namespace PointSyncPOC.Services
                         var syncService = scope.ServiceProvider
                             .GetRequiredService<AzureSyncService>();
 
+                        var dbContext = scope.ServiceProvider
+                            .GetRequiredService<ApplicationDbContext>();
+
+                        // Run sync
                         await syncService.SyncAllUsersAsync();
+
+                        // Update sync status
+                        var syncStatus = await dbContext.SyncStatus
+                            .FirstOrDefaultAsync();
+
+                        if (syncStatus == null)
+                        {
+                            syncStatus = new SyncStatus();
+
+                            dbContext.SyncStatus.Add(syncStatus);
+                        }
+
+                        syncStatus.LastSyncTimeUtc = DateTime.UtcNow;
+
+                        await dbContext.SaveChangesAsync();
 
                         _lastRunDate = nowPacific.Date;
 

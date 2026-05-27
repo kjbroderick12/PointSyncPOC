@@ -12,5 +12,6 @@ namespace PointSyncPOC.Data
 
         public DbSet<User> Users { get; set; }
         public DbSet<WorkItem> WorkItems { get; set; }
+        public DbSet<SyncStatus> SyncStatus { get; set; }
     }
 }
