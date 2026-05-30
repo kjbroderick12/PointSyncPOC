@@ -20,22 +20,28 @@ namespace PointSyncPOC.Services
 
         public async Task SyncAllUsersAsync()
         {
-            var users = await _context.Users.ToListAsync();
+            var users = await _context.Users
+                .Select(u => u.Email)
+                .ToListAsync();
 
-            foreach (var user in users)
+            foreach (var email in users)
             {
-                await SyncUserAsync(user);
+                await SyncUserAsync(email);
             }
-
-            await _context.SaveChangesAsync();
         }
 
-        private async Task SyncUserAsync(User user)
+        public async Task SyncUserAsync(string email)
         {
-            if (string.IsNullOrWhiteSpace(user.Email))
+            if (string.IsNullOrWhiteSpace(email))
                 return;
 
-            var azureItems = await _azure.GetCompletedWorkItemsAsync(user.Email);
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Email == email);
+
+            if (user == null)
+                return;
+
+            var azureItems = await _azure.GetCompletedWorkItemsAsync(email);
 
             foreach (var item in azureItems)
             {
@@ -61,6 +67,8 @@ namespace PointSyncPOC.Services
                     SourceTeam = string.Empty
                 });
             }
+
+            await _context.SaveChangesAsync();
         }
     }
 }

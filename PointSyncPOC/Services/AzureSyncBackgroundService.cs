@@ -12,8 +12,6 @@ namespace PointSyncPOC.Services
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<AzureSyncBackgroundService> _logger;
 
-        private DateTime? _lastRunDate;
-
         private static readonly TimeZoneInfo PacificTime =
             TimeZoneInfo.FindSystemTimeZoneById("Pacific Standard Time");
 
@@ -38,6 +36,14 @@ namespace PointSyncPOC.Services
             {
                 try
                 {
+                    using var scope = _scopeFactory.CreateScope();
+
+                    var syncService = scope.ServiceProvider
+                        .GetRequiredService<AzureSyncService>();
+
+                    var dbContext = scope.ServiceProvider
+                        .GetRequiredService<ApplicationDbContext>();
+
                     var nowUtc = DateTime.UtcNow;
 
                     var nowPacific = TimeZoneInfo.ConvertTimeFromUtc(
@@ -46,41 +52,34 @@ namespace PointSyncPOC.Services
 
                     var scheduledTime = nowPacific.Date.Add(RunTime);
 
+                    var syncStatus = await dbContext.SyncStatus.FirstOrDefaultAsync();
+
+                    if (syncStatus == null)
+                    {
+                        syncStatus = new SyncStatus
+                        {
+                            LastSyncTimeUtc = DateTime.MinValue
+                        };
+
+                        dbContext.SyncStatus.Add(syncStatus);
+                        await dbContext.SaveChangesAsync(stoppingToken);
+                    }
+
+                    var lastRunDate = syncStatus.LastSyncTimeUtc?.Date ?? DateTime.MinValue;
+
                     // Run once per day after scheduled time
-                    if (_lastRunDate != nowPacific.Date &&
+                    if (lastRunDate != nowPacific.Date &&
                         nowPacific >= scheduledTime)
                     {
                         _logger.LogInformation(
                             "Starting Azure DevOps sync at {Time}",
                             nowPacific);
 
-                        using var scope = _scopeFactory.CreateScope();
-
-                        var syncService = scope.ServiceProvider
-                            .GetRequiredService<AzureSyncService>();
-
-                        var dbContext = scope.ServiceProvider
-                            .GetRequiredService<ApplicationDbContext>();
-
-                        // Run sync
                         await syncService.SyncAllUsersAsync();
-
-                        // Update sync status
-                        var syncStatus = await dbContext.SyncStatus
-                            .FirstOrDefaultAsync();
-
-                        if (syncStatus == null)
-                        {
-                            syncStatus = new SyncStatus();
-
-                            dbContext.SyncStatus.Add(syncStatus);
-                        }
 
                         syncStatus.LastSyncTimeUtc = DateTime.UtcNow;
 
-                        await dbContext.SaveChangesAsync();
-
-                        _lastRunDate = nowPacific.Date;
+                        await dbContext.SaveChangesAsync(stoppingToken);
 
                         _logger.LogInformation(
                             "Azure DevOps sync completed at {Time}",
