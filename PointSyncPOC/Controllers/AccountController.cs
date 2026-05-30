@@ -1,19 +1,22 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PointSyncPOC.ViewModels;
 using PointSyncPOC.Data;
 using PointSyncPOC.Models;
-using Microsoft.AspNetCore.Http;
+using PointSyncPOC.Services;
+using PointSyncPOC.ViewModels;
 
 namespace PointSyncPOC.Controllers
 {
     public class AccountController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly AzureSyncService _azureSyncService;
 
-        public AccountController(ApplicationDbContext context)
+        public AccountController(ApplicationDbContext context, AzureSyncService syncService)
         {
             _context = context;
+            _azureSyncService = syncService;
         }
 
         [HttpGet]
@@ -45,6 +48,8 @@ namespace PointSyncPOC.Controllers
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
             }
+
+            await _azureSyncService.SyncUserAsync(user.Email);
 
             HttpContext.Session.SetString("UserEmail", user.Email);
 

@@ -30,7 +30,7 @@ namespace PointSyncPOC.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("LastSyncTimeUtc")
+                    b.Property<DateTime?>("LastSyncTimeUtc")
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
