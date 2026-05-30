@@ -4,6 +4,7 @@
     {
         public int Id { get; set; }
 
-        public DateTime LastSyncTimeUtc { get; set; }
+        public DateTime? LastSyncTimeUtc { get; set; }
     }
 }
+
