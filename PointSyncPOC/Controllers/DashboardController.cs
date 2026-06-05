@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
 using PointSyncPOC.Services;
 using PointSyncPOC.ViewModels;
-using Microsoft.AspNetCore.Http;
 
 namespace PointSyncPOC.Controllers
 {
@@ -23,16 +23,29 @@ namespace PointSyncPOC.Controllers
             var userEmail = HttpContext.Session.GetString("UserEmail");
 
             if (string.IsNullOrWhiteSpace(userEmail))
-            {
                 return RedirectToAction("Login", "Account");
+
+            var now = DateTime.UtcNow;
+
+            var selectedMonth = now.Month;
+            var selectedYear = now.Year;
+
+            if (!string.IsNullOrEmpty(Request.Query["monthYear"]))
+            {
+                var parts = Request.Query["monthYear"].ToString().Split('-');
+
+                selectedMonth = int.Parse(parts[0]);
+                selectedYear = int.Parse(parts[1]);
             }
 
-            var model = await _dashboardService.GetDashboardAsync(userEmail);
+            var model = await _dashboardService.GetDashboardAsync(
+                userEmail,
+                selectedYear,
+                selectedMonth);
 
             return View(model);
         }
 
-        // GET: Create
         public IActionResult Create()
         {
             return View();
@@ -43,20 +56,14 @@ namespace PointSyncPOC.Controllers
         public async Task<IActionResult> Create(CreateWorkItemViewModel model)
         {
             if (!ModelState.IsValid)
-            {
                 return View(model);
-            }
 
             var userEmail = HttpContext.Session.GetString("UserEmail");
 
             if (string.IsNullOrWhiteSpace(userEmail))
-            {
                 return RedirectToAction("Login", "Account");
-            }
 
-            await _workItemService.CreateManualWorkItemAsync(
-                userEmail,
-                model);
+            await _workItemService.CreateManualWorkItemAsync(userEmail, model);
 
             return RedirectToAction(nameof(Index));
         }
