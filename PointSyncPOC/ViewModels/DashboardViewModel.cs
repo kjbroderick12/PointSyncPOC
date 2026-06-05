@@ -1,4 +1,4 @@
-﻿using PointSyncPOC.ViewModels;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace PointSyncPOC.ViewModels
 {
@@ -7,5 +7,11 @@ namespace PointSyncPOC.ViewModels
         public List<WorkItemViewModel> WorkItems { get; set; } = new();
 
         public DateTime? LastSyncTimeUtc { get; set; }
+
+        public int SelectedMonth { get; set; }
+
+        public int SelectedYear { get; set; }
+
+        public List<SelectListItem> AvailableMonths { get; set; } = new();
     }
 }
