@@ -1,22 +1,27 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PointSync</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/PointSyncPOC.css" asp-append-version="true" />
-    <style>
-            html, body {
-                margin: 0;
-                padding: 0;
-                width: 100%;
-                min-height: 100vh;
-                background: #09090b; /* Fallback solid color */
-                font-family: 'Inter', sans-serif;
-            }
-    </style>
-</head>
+<
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>@ViewData["Title"] - PointSync</title>
+
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+        <link rel="stylesheet" href="~/css/PointSyncPOC.css" asp-append-version="true" />
+
+        <style>
+                html, body {
+                    margin: 0;
+                    padding: 0;
+                    width: 100%;
+                    min-height: 100vh;
+                    background: #09090b;
+                    font-family: 'Inter', sans-serif;
+                }
+        </style>
+    </head>
 <body>
     <!-- The layout is completely container-less to allow full widescreen background bleeding -->
     @RenderBody()
