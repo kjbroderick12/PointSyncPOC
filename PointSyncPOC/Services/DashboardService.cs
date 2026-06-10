@@ -41,6 +41,7 @@ namespace PointSyncPOC.Services
                 .OrderByDescending(w => w.DateCompleted)
                 .Select(w => new WorkItemViewModel
                 {
+                    Id = w.Id,
                     ABNumber = w.ABNumber,
                     Points = w.Points,
                     DateCompleted = w.DateCompleted,

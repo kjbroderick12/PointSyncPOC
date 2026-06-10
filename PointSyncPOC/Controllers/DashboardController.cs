@@ -67,5 +67,51 @@ namespace PointSyncPOC.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var workItem = await _workItemService.GetManualWorkItemForEditAsync(id);
+
+            if (workItem == null)
+            {
+                return NotFound();
+            }
+
+            var model = new EditWorkItemViewModel
+            {
+                Id = workItem.Id,
+                Points = workItem.Points,
+                ABNumber = workItem.ABNumber,
+                DateCompleted = workItem.DateCompleted
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(EditWorkItemViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var workItem = await _workItemService.GetManualWorkItemForEditAsync(model.Id);
+
+            if(workItem == null)
+            {
+                return NotFound();
+            }
+
+            workItem.ABNumber = model.ABNumber;
+            workItem.Points = model.Points;
+            workItem.DateCompleted = model.DateCompleted;
+
+            await _workItemService.UpdateManualWorkItemAsync(workItem);
+
+            return RedirectToAction("Index");
+        }
     }
 }
