@@ -78,6 +78,15 @@ namespace PointSyncPOC.Controllers
                 return NotFound();
             }
 
+            var now = DateTime.UtcNow;
+
+            if (!workItem.DateCompleted.HasValue ||
+            workItem.DateCompleted.Value.Month != now.Month ||
+            workItem.DateCompleted.Value.Year != now.Year)
+            {
+                return Forbid();
+            }
+
             var model = new EditWorkItemViewModel
             {
                 Id = workItem.Id,
@@ -98,11 +107,21 @@ namespace PointSyncPOC.Controllers
                 return View(model);
             }
 
+
             var workItem = await _workItemService.GetManualWorkItemForEditAsync(model.Id);
 
             if(workItem == null)
             {
                 return NotFound();
+            }
+
+            var now = DateTime.UtcNow;
+
+            if (!workItem.DateCompleted.HasValue ||
+            workItem.DateCompleted.Value.Month != now.Month ||
+            workItem.DateCompleted.Value.Year != now.Year)
+            {
+                return Forbid();
             }
 
             workItem.ABNumber = model.ABNumber;

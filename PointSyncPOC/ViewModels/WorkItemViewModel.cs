@@ -16,5 +16,7 @@ namespace PointSyncPOC.ViewModels
 
         [Required]
         public bool IsManual { get; set; }
+
+        public bool CanEdit { get; set; } = true;
     }
 }

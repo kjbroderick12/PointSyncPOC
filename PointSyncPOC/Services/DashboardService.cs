@@ -31,13 +31,26 @@ namespace PointSyncPOC.Services
             var (startUtc, endUtc) =
                 DateRangeHelper.GetReportingMonthUtc(year, month);
 
+            var currentDate = DateTime.UtcNow;
+
             var workItems = await _context.WorkItems
                 .AsNoTracking()
                 .Where(w =>
                     w.UserId == userId &&
                     w.DateCompleted.HasValue &&
-                    w.DateCompleted >= startUtc &&
-                    w.DateCompleted < endUtc)
+                    (
+                        (
+                            w.IsManual &&
+                            w.DateCompleted.Value.Month == month &&
+                            w.DateCompleted.Value.Year == year
+                        )
+                        ||
+                        (
+                            !w.IsManual &&
+                            w.DateCompleted >= startUtc &&
+                            w.DateCompleted < endUtc
+                        )
+                    ))
                 .OrderByDescending(w => w.DateCompleted)
                 .Select(w => new WorkItemViewModel
                 {
@@ -45,7 +58,11 @@ namespace PointSyncPOC.Services
                     ABNumber = w.ABNumber,
                     Points = w.Points,
                     DateCompleted = w.DateCompleted,
-                    IsManual = w.IsManual
+                    IsManual = w.IsManual,
+                    CanEdit = w.IsManual &&
+                          w.DateCompleted.HasValue &&
+                          w.DateCompleted.Value.Month == currentDate.Month &&
+                          w.DateCompleted.Value.Year == currentDate.Year
                 })
                 .ToListAsync();
 
