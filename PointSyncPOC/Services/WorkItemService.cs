@@ -91,5 +91,17 @@ namespace PointSyncPOC.Services
 
             await _context.SaveChangesAsync();
         }
+
+        public async Task DeleteManualWorkItemAsync(int id)
+        {
+            var workItem = await _context.WorkItems
+                .FirstOrDefaultAsync(w => w.Id == id && w.IsManual);
+
+            if (workItem == null)
+                return;
+
+            _context.WorkItems.Remove(workItem);
+            await _context.SaveChangesAsync();
+        }
     }
 }
