@@ -1,5 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using PointSyncPOC.Services;
 using PointSyncPOC.ViewModels;
 
@@ -131,6 +132,31 @@ namespace PointSyncPOC.Controllers
             await _workItemService.UpdateManualWorkItemAsync(workItem);
 
             return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var workItem = await _workItemService.GetManualWorkItemForEditAsync(id);
+
+            if (workItem == null)
+            {
+                return NotFound();
+            }
+
+            var (startDate, endDate) = DateRangeHelper.GetCurrentMonthUtc();
+
+            if (!workItem.DateCompleted.HasValue ||
+                workItem.DateCompleted.Value < startDate ||
+                workItem.DateCompleted.Value > endDate)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            await _workItemService.DeleteManualWorkItemAsync(id);
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }
