@@ -50,9 +50,12 @@ dotnet user-secrets set "AzureDevOps:Project" "YOUR_PROJECT"
 
 ---
 
-### 4. Run database migrations
+4. Run the application
+dotnet run
 
-dotnet ef database update  
+The application will automatically apply any pending Entity Framework Core migrations on startup.
+
+Note: A valid MySQL database must exist and be accessible through the configured connection string. Any pending migrations are applied automatically when the application starts.
 
 ---
 
