@@ -55,5 +55,53 @@ namespace PointSyncPOC.Services
 
             return user;
         }
+
+        public async Task<EditWorkItemViewModel?> GetManualWorkItemForEditAsync(int id)
+        {
+            var workItem = await _context.WorkItems
+                .FirstOrDefaultAsync(w => w.Id == id && w.IsManual);
+
+            if (workItem == null)
+            {
+                return null;
+            }
+
+            return new EditWorkItemViewModel
+            {
+                Id = workItem.Id,
+                ABNumber = workItem.ABNumber,
+                Points = workItem.Points,
+                DateCompleted = workItem.DateCompleted
+            };
+        }
+
+        public async Task UpdateManualWorkItemAsync(EditWorkItemViewModel model)
+        {
+            var workItem = await _context.WorkItems
+                .FirstOrDefaultAsync(w => w.Id == model.Id && w.IsManual);
+
+            if (workItem == null)
+            {
+                return;
+            }
+
+            workItem.ABNumber = model.ABNumber;
+            workItem.Points = model.Points;
+            workItem.DateCompleted = model.DateCompleted;
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteManualWorkItemAsync(int id)
+        {
+            var workItem = await _context.WorkItems
+                .FirstOrDefaultAsync(w => w.Id == id && w.IsManual);
+
+            if (workItem == null)
+                return;
+
+            _context.WorkItems.Remove(workItem);
+            await _context.SaveChangesAsync();
+        }
     }
 }

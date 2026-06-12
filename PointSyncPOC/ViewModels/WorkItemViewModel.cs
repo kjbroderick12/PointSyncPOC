@@ -4,6 +4,8 @@ namespace PointSyncPOC.ViewModels
 {
     public class WorkItemViewModel
     {
+        public int Id { get; set; }
+
         [Required]
         public string ABNumber { get; set; } = string.Empty;
 
@@ -14,5 +16,7 @@ namespace PointSyncPOC.ViewModels
 
         [Required]
         public bool IsManual { get; set; }
+
+        public bool CanEdit { get; set; } = true;
     }
 }

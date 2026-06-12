@@ -1,4 +1,4 @@
-# 📊 PointSyncPOC
+# 📊 TaskTrackerPOC
 
 A proof-of-concept ASP.NET Core MVC application that syncs completed Azure DevOps work items into a local database and displays them in a dashboard.
 

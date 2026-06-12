@@ -1,0 +1,137 @@
+﻿@model PointSyncPOC.ViewModels.EditWorkItemViewModel
+@{
+    ViewData["Title"] = "Edit Work Item";
+}
+
+<div class="d-flex align-items-center justify-content-center min-vh-100 w-100 p-3 p-md-5"
+     style="background: radial-gradient(circle at top right, #13112b, #070709); font-family: 'Inter', system-ui, sans-serif;">
+    
+    <div class="row g-4 lg-g-5 w-100 m-0 justify-content-center align-items-stretch" style="max-width: 1000px;">
+        
+        <!-- Left Side: Balanced Entry Form Card -->
+        <div class="col-12 col-md-6">
+            <div class="card border-0 p-4 p-sm-5 rounded-4 position-relative overflow-hidden h-100"
+                 style="background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05) !important; box-shadow: 0 20px 40px rgba(0,0,0,0.3);">
+                
+                <div class="position-absolute top-0 start-0 end-0" style="height: 3px; background: linear-gradient(to right, #4f46e5, #7c3aed);"></div>
+
+                <!-- Navigation -->
+                <div class="mb-4 pb-3 border-bottom border-secondary border-opacity-10 d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="text-decoration-none small d-flex align-items-center gap-2" style="color: #94a3b8; font-weight: 500;">
+                        <i class="bi bi-arrow-left"></i> Back to Dashboard
+                    </a>
+                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-10 px-2.5 py-1" style="font-size: 0.65rem; font-weight: 600;">
+                        MANUAL EDIT
+                    </span>
+                </div>
+
+                <div class="mb-4">
+                    <h3 class="fw-bold text-white tracking-tight mb-2">Edit Work Item</h3>
+                    <p class="small text-secondary mb-0" style="color: #94a3b8 !important; line-height: 1.5;">Update the details for this manually created work item.</p>
+                </div>
+
+                <form asp-action="Edit" method="post" autocomplete="off">
+                    <input asp-for="Id" type="hidden" />
+                    
+                    <!-- Field 1: AB Number -->
+                    <div class="mb-4">
+                        <label asp-for="ABNumber" class="form-label text-uppercase tracking-wider fw-bold mb-2" style="font-size: 0.65rem; color: #a5b4fc;">
+                            Task ID (AB Number)
+                        </label>
+                        <div class="input-group rounded-3 overflow-hidden bg-white shadow-sm" style="border: 1px solid #e4e4e7;">
+                            <span class="input-group-text border-0 bg-white text-muted ps-3 pe-1">
+                                <i class="bi bi-hash" style="color: #64748b; font-weight: bold;"></i>
+                            </span>
+                            <input asp-for="ABNumber" class="form-control border-0 bg-white text-dark py-2.5 shadow-none" placeholder="e.g., AB-12345" />
+                        </div>
+                        <span asp-validation-for="ABNumber" class="text-danger small mt-1.5 d-block fw-medium" style="font-size: 0.75rem;"></span>
+                    </div>
+
+                    <!-- Field 2: Points -->
+                    <div class="mb-4">
+                        <label asp-for="Points" class="form-label text-uppercase tracking-wider fw-bold mb-2" style="font-size: 0.65rem; color: #a5b4fc;">
+                            Work Points
+                        </label>
+                        <div class="input-group rounded-3 overflow-hidden bg-white shadow-sm" style="border: 1px solid #e4e4e7;">
+                            <span class="input-group-text border-0 bg-white text-muted ps-3 pe-1">
+                                <i class="bi bi-star-fill" style="color: #64748b;"></i>
+                            </span>
+                            <input asp-for="Points" type="number" class="form-control border-0 bg-white text-dark py-2.5 shadow-none" placeholder="Enter point value (1, 3, 5, etc.)" />
+                        </div>
+                        <span asp-validation-for="Points" class="text-danger small mt-1.5 d-block fw-medium" style="font-size: 0.75rem;"></span>
+                    </div>
+
+                    <!-- Field 3: Date -->
+                    <div class="mb-5">
+                        <label asp-for="DateCompleted" class="form-label text-uppercase tracking-wider fw-bold mb-2" style="font-size: 0.65rem; color: #a5b4fc;">
+                            Date Completed
+                        </label>
+                        <div class="input-group rounded-3 overflow-hidden bg-white shadow-sm" style="border: 1px solid #e4e4e7;">
+                            <span class="input-group-text border-0 bg-white text-muted ps-3 pe-1">
+                                <i class="bi bi-calendar-check" style="color: #64748b;"></i>
+                            </span>
+                            <input asp-for="DateCompleted" type="date" class="form-control border-0 bg-white text-dark py-2.5 shadow-none" />
+                        </div>
+                        <span asp-validation-for="DateCompleted" class="text-danger small mt-1.5 d-block fw-medium" style="font-size: 0.75rem;"></span>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="row g-2 pt-2">
+                        <div class="col-8">
+                            <button type="submit" class="btn w-100 fw-bold text-uppercase tracking-wider py-2.5 text-white"
+                                    style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border: none; font-size: 0.8rem; border-radius: 8px; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);">
+                                Save Changes
+                            </button>
+                        </div>
+                        <div class="col-4">
+                            <a asp-action="Index" class="btn btn-light w-100 fw-bold text-uppercase tracking-wider py-2.5 text-dark border-0"
+                                   style="font-size: 0.8rem; border-radius: 8px; background-color: #ffffff;">
+                                Cancel
+                            </a>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Side: Spaced Out Sidebar Panel -->
+        <div class="col-12 col-md-6 d-none d-md-flex flex-column justify-content-between p-4 p-lg-5 rounded-4"
+             style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.03) !important;">
+            
+            <div class="d-flex flex-column gap-4">
+                <div class="d-flex gap-3 align-items-start">
+                    <i class="bi bi-pencil-square text-info fs-5 mt-0.5"></i>
+                    <small class="text-secondary" style="font-size: 0.85rem; line-height: 1.6; color: #94a3b8 !important;">
+                        Update manually created work items to keep your dashboard accurate.
+                    </small>
+                </div>
+
+                <div class="d-flex gap-3 align-items-start">
+                    <i class="bi bi-shield-check text-warning fs-5 mt-0.5"></i>
+                    <small class="text-secondary" style="font-size: 0.85rem; line-height: 1.6; color: #94a3b8 !important;">
+                        Changes only affect manually entered work items and will not modify Azure DevOps data.
+                    </small>
+                </div>
+
+                <div class="d-flex gap-3 align-items-start">
+                    <i class="bi bi-graph-up-arrow text-success fs-5 mt-0.5"></i>
+                    <small class="text-secondary" style="font-size: 0.85rem; line-height: 1.6; color: #94a3b8 !important;">
+                        Updated points and completion dates are reflected immediately in your dashboard statistics.
+                    </small>
+                </div>
+            </div>
+
+            <!-- Repaired Visual Status Box -->
+            <div class="p-3.5 rounded-3 mt-4" style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.03);">
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="text-secondary" style="font-size: 0.65rem; font-weight: 600; letter-spacing: 0.5px;">SYSTEM STATUS</span>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-10 py-1 px-2" style="font-size: 0.65rem;">
+                        <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem; vertical-align: middle;"></i> READY
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
