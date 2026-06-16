@@ -58,14 +58,14 @@ namespace PointSyncPOC.Services
                     {
                         syncStatus = new SyncStatus
                         {
-                            LastSyncTimeUtc = DateTime.MinValue
+                            LastSyncTimeUtc = null
                         };
 
                         dbContext.SyncStatus.Add(syncStatus);
                         await dbContext.SaveChangesAsync(stoppingToken);
                     }
 
-                    var lastRunDate = syncStatus.LastSyncTimeUtc?.Date ?? DateTime.MinValue;
+                    var lastRunDate = syncStatus.LastSyncTimeUtc?.Date;
 
                     // Run once per day after scheduled time
                     if (lastRunDate != nowPacific.Date &&
@@ -76,10 +76,6 @@ namespace PointSyncPOC.Services
                             nowPacific);
 
                         await syncService.SyncAllUsersAsync();
-
-                        syncStatus.LastSyncTimeUtc = DateTime.UtcNow;
-
-                        await dbContext.SaveChangesAsync(stoppingToken);
 
                         _logger.LogInformation(
                             "Azure DevOps sync completed at {Time}",
