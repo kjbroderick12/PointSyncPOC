@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Options;
 using PointSyncPOC.Configuration;
 using PointSyncPOC.DTOs;
-using PointSyncPOC.Services;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
@@ -19,21 +18,23 @@ public class AzureDevOpsService
         _settings = options.Value;
     }
 
-    public async Task<List<WorkItemDto>> GetCompletedWorkItemsAsync(string userEmail)
+    public async Task<List<WorkItemDto>> GetCompletedWorkItemsAsync(
+        string userEmail,
+        DateTime? lastSyncUtc)
     {
-        var ids = await GetCompletedWorkItemIdsAsync(userEmail);
+        var ids = await GetCompletedWorkItemIdsAsync(userEmail, lastSyncUtc);
 
         if (!ids.Any())
             return new List<WorkItemDto>();
 
-        var items = await GetWorkItemDetailsAsync(ids);
-
-        return items;
+        return await GetWorkItemDetailsAsync(ids);
     }
 
-    private async Task<List<int>> GetCompletedWorkItemIdsAsync(string userEmail)
+    private async Task<List<int>> GetCompletedWorkItemIdsAsync(
+        string userEmail,
+        DateTime? lastSyncUtc)
     {
-        var wiql = BuildCompletedWorkItemsQuery(userEmail);
+        var wiql = BuildCompletedWorkItemsQuery(userEmail, lastSyncUtc);
 
         var request = CreatePostRequest(
             $"https://dev.azure.com/{_settings.Org}/{_settings.Project}/_apis/wit/wiql?api-version=7.0",
@@ -77,8 +78,14 @@ public class AzureDevOpsService
         return results;
     }
 
-    private object BuildCompletedWorkItemsQuery(string userEmail)
+    private object BuildCompletedWorkItemsQuery(
+    string userEmail,
+    DateTime? lastSyncUtc)
     {
+        var changedDateFilter = lastSyncUtc.HasValue
+         ? $"AND [System.ChangedDate] >= '{lastSyncUtc.Value:yyyy-MM-dd}'"
+         : string.Empty;
+
         return new
         {
             query = $@"
@@ -88,6 +95,7 @@ WHERE
     [System.TeamProject] = '{_settings.Project}'
     AND [System.State] IN ('Done', 'Development Complete')
     AND [System.AssignedTo] = '{userEmail}'
+    {changedDateFilter}
 ORDER BY [System.ChangedDate] DESC"
         };
     }

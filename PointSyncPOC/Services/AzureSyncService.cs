@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PointSyncPOC.Data;
-using PointSyncPOC.DTOs;
 using PointSyncPOC.Models;
 
 namespace PointSyncPOC.Services
@@ -21,16 +20,17 @@ namespace PointSyncPOC.Services
         public async Task SyncAllUsersAsync()
         {
             var users = await _context.Users
-                .Select(u => u.Email)
                 .ToListAsync();
 
-            foreach (var email in users)
+            foreach (var user in users)
             {
-                await SyncUserAsync(email);
+                await SyncUserAsync(
+                    user.Email,
+                    user.LastSyncTimeUtc);
             }
         }
 
-        public async Task SyncUserAsync(string email)
+        public async Task SyncUserAsync(string email, DateTime? lastSyncUtc)
         {
             if (string.IsNullOrWhiteSpace(email))
                 return;
@@ -41,7 +41,7 @@ namespace PointSyncPOC.Services
             if (user == null)
                 return;
 
-            var azureItems = await _azure.GetCompletedWorkItemsAsync(email);
+            var azureItems = await _azure.GetCompletedWorkItemsAsync(email, lastSyncUtc);
 
             foreach (var item in azureItems)
             {
@@ -68,7 +68,28 @@ namespace PointSyncPOC.Services
                 });
             }
 
+            user.LastSyncTimeUtc = DateTime.UtcNow;
+
             await _context.SaveChangesAsync();
+        }
+
+        private async Task<SyncStatus> GetOrCreateSyncStatusAsync()
+        {
+            var status = await _context.Set<SyncStatus>()
+                .FirstOrDefaultAsync();
+
+            if (status != null)
+                return status;
+
+            status = new SyncStatus
+            {
+                LastSyncTimeUtc = null
+            };
+
+            _context.Set<SyncStatus>().Add(status);
+            await _context.SaveChangesAsync();
+
+            return status;
         }
     }
 }

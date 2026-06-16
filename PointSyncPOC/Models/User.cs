@@ -13,5 +13,7 @@ namespace PointSyncPOC.Models
         public string Email { get; set; } = string.Empty;
 
         public ICollection<WorkItem> WorkItems { get; set; } = new List<WorkItem>();
+
+        public DateTime? LastSyncTimeUtc { get; set; }
     }
 }

@@ -15,8 +15,7 @@ namespace PointSyncPOC.Services
         private static readonly TimeZoneInfo PacificTime =
             TimeZoneInfo.FindSystemTimeZoneById("Pacific Standard Time");
 
-        // 3:00 AM Pacific Time
-        private static readonly TimeSpan RunTime = new TimeSpan(3, 0, 0);
+        private static readonly TimeSpan RunTime = new(3, 0, 0);
 
         public AzureSyncBackgroundService(
             IServiceScopeFactory scopeFactory,
@@ -46,9 +45,7 @@ namespace PointSyncPOC.Services
 
                     var nowUtc = DateTime.UtcNow;
 
-                    var nowPacific = TimeZoneInfo.ConvertTimeFromUtc(
-                        nowUtc,
-                        PacificTime);
+                    var nowPacific = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, PacificTime);
 
                     var scheduledTime = nowPacific.Date.Add(RunTime);
 
@@ -58,16 +55,15 @@ namespace PointSyncPOC.Services
                     {
                         syncStatus = new SyncStatus
                         {
-                            LastSyncTimeUtc = DateTime.MinValue
+                            LastSyncTimeUtc = null
                         };
 
                         dbContext.SyncStatus.Add(syncStatus);
                         await dbContext.SaveChangesAsync(stoppingToken);
                     }
 
-                    var lastRunDate = syncStatus.LastSyncTimeUtc?.Date ?? DateTime.MinValue;
+                    var lastRunDate = syncStatus.LastSyncTimeUtc?.Date;
 
-                    // Run once per day after scheduled time
                     if (lastRunDate != nowPacific.Date &&
                         nowPacific >= scheduledTime)
                     {
