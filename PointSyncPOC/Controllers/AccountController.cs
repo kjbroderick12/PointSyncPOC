@@ -49,7 +49,10 @@ namespace PointSyncPOC.Controllers
                 await _context.SaveChangesAsync();
             }
 
-            await _azureSyncService.SyncUserAsync(user.Email);
+            if (user.LastSyncTimeUtc == null)
+            {
+                await _azureSyncService.SyncUserAsync(user.Email, null);
+            }
 
             HttpContext.Session.SetString("UserEmail", user.Email);
 

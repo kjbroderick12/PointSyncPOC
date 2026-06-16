@@ -20,13 +20,14 @@ namespace PointSyncPOC.Services
             int year,
             int month)
         {
-            var userId = await _context.Users
-                .Where(u => u.Email == userEmail)
-                .Select(u => u.Id)
-                .FirstOrDefaultAsync();
+            var user = await _context.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Email == userEmail);
 
-            if (userId == 0)
+            if (user == null)
                 return new DashboardViewModel();
+
+            var userId = user.Id;
 
             var (startUtc, endUtc) =
                 DateRangeHelper.GetReportingMonthUtc(year, month);
@@ -66,9 +67,6 @@ namespace PointSyncPOC.Services
                 })
                 .ToListAsync();
 
-            var syncStatus = await _context.SyncStatus
-                .AsNoTracking()
-                .FirstOrDefaultAsync();
 
             // Build available months (reporting-aware)
             var rawDates = await _context.WorkItems
@@ -94,7 +92,7 @@ namespace PointSyncPOC.Services
             var viewModel = new DashboardViewModel
             {
                 WorkItems = workItems,
-                LastSyncTimeUtc = syncStatus?.LastSyncTimeUtc,
+                LastSyncTimeUtc = user.LastSyncTimeUtc,
                 SelectedMonth = month,
                 SelectedYear = year,
                 AvailableMonths = availableMonths
