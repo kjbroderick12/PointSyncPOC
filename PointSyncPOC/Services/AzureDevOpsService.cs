@@ -79,12 +79,12 @@ public class AzureDevOpsService
     }
 
     private object BuildCompletedWorkItemsQuery(
-        string userEmail,
-        DateTime? lastSyncUtc)
+    string userEmail,
+    DateTime? lastSyncUtc)
     {
         var changedDateFilter = lastSyncUtc.HasValue
-            ? $"AND [System.ChangedDate] >= '{lastSyncUtc.Value:yyyy-MM-ddTHH:mm:ssZ}'"
-            : string.Empty;
+         ? $"AND [System.ChangedDate] >= '{lastSyncUtc.Value:yyyy-MM-dd}'"
+         : string.Empty;
 
         return new
         {

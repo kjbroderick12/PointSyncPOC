@@ -19,20 +19,15 @@ namespace PointSyncPOC.Services
 
         public async Task SyncAllUsersAsync()
         {
-            var syncStatus = await GetOrCreateSyncStatusAsync();
-            var lastSyncUtc = syncStatus.LastSyncTimeUtc;
-
             var users = await _context.Users
-                .Select(u => u.Email)
                 .ToListAsync();
 
-            foreach (var email in users)
+            foreach (var user in users)
             {
-                await SyncUserAsync(email, lastSyncUtc);
+                await SyncUserAsync(
+                    user.Email,
+                    user.LastSyncTimeUtc);
             }
-
-            syncStatus.LastSyncTimeUtc = DateTime.UtcNow;
-            await _context.SaveChangesAsync();
         }
 
         public async Task SyncUserAsync(string email, DateTime? lastSyncUtc)
