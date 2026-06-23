@@ -1,94 +1,130 @@
 ﻿@model PointSyncPOC.ViewModels.DashboardViewModel
 @using PointSyncPOC.ViewModels
-
 @{
     ViewData["Title"] = "Dashboard";
-
-    var items          = Model?.WorkItems ?? new List<WorkItemViewModel>();
-    var manual         = items.Where(x => x.IsManual).ToList();
-    var automated      = items.Where(x => !x.IsManual).ToList();
-    var totalPoints    = items.Sum(x => x.Points);
-    var manualPoints   = manual.Sum(x => x.Points);
+    var items = Model?.WorkItems ?? new List<WorkItemViewModel>();
+    var manual = items.Where(x => x.IsManual).ToList();
+    var automated = items.Where(x => !x.IsManual).ToList();
+    var totalPoints = items.Sum(x => x.Points);
+    var manualPoints = manual.Sum(x => x.Points);
     var automatedPoints = automated.Sum(x => x.Points);
-    var totalItems     = items.Count;
-
-    var selectedMonthName = System.Globalization.CultureInfo
-        .CurrentCulture.DateTimeFormat
-        .GetMonthName(Model.SelectedMonth);
+    var totalItems = items.Count;
+    var selectedMonthName = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(Model.SelectedMonth);
 }
 
-
 <div class="w-100 min-vh-100 p-4 p-md-5 position-relative overflow-hidden dashboard-root">
+    
+    <!-- Ambient glows (Fixed with z-index to stop them from blocking/washing out buttons) -->
+    <div class="position-absolute rounded-circle opacity-10 glow-top-right" style="z-index: 1;"></div>
+    <div class="position-absolute rounded-circle opacity-5 glow-bottom-left" style="z-index: 1;"></div>
 
-    <!-- Ambient glows -->
-    <div class="position-absolute rounded-circle opacity-10 glow-top-right"></div>
-    <div class="position-absolute rounded-circle opacity-5 glow-bottom-left"></div>
-
-    <div class="container-xxl p-0">
-
+    <!-- Main Content Container (Elevated above background glows) -->
+    <div class="container-xxl p-0 position-relative" style="z-index: 10;">
+        
         <!-- ── HEADER ── -->
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5 border-bottom border-secondary border-opacity-20 pb-4">
-            <div>
-                <h2 class="fw-bold text-white mb-1">Points Overview</h2>
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <p class="text-secondary small mb-0">How PointSync is tracking your progress.</p>
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-arrow-repeat text-secondary small"></i>
-                        <p class="text-secondary small mb-0">
-                            Last synced:
-                            <span class="text-white">
-                                @(Model.LastSyncTimeUtc?.ToLocalTime().ToString("MMM dd, yyyy h:mm tt") ?? "Never")
-                            </span>
-                        </p>
-                    </div>
+        <div class="row align-items-center mb-5 border-bottom border-white border-opacity-10 pb-4">
+
+            <!-- Left Side -->
+            <div class="col-lg">
+                <h2 class="fw-bold text-white mb-2 tracking-tight">Points Overview</h2>
+
+                <div class="d-flex align-items-center gap-2 opacity-75">
+                    <i class="bi bi-arrow-repeat text-secondary"></i>
+                    <p class="text-secondary small mb-0">
+                        Last synced:
+                        <span class="text-white fw-medium">
+                            @(Model.LastSyncTimeUtc?.ToLocalTime().ToString("MMM dd, yyyy h:mm tt") ?? "Never")
+                        </span>
+                    </p>
                 </div>
             </div>
 
-            <!-- Filter + Add -->
-            <div class="d-flex flex-wrap align-items-center gap-3">
+            <!-- Right Side -->
+            <div class="col-lg-auto mt-3 mt-lg-0">
+                <div class="d-flex flex-wrap align-items-center gap-3 justify-content-lg-end">
 
-                <!-- Month picker — its own standalone form, no nesting -->
-                <form method="get" asp-action="Index">
-                    <div class="dropdown">
-                        <button class="btn btn-sm text-white px-3 py-2 rounded-pill dropdown-toggle d-flex align-items-center gap-2"
-                                type="button"
-                                data-bs-toggle="dropdown"
-                                style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);">
-                            <i class="bi bi-calendar3"></i>
-                            @selectedMonthName @Model.SelectedYear
+                    <!-- Month Picker -->
+                    <form method="get" asp-action="Index" class="m-0">
+                        <div class="dropdown">
+                            <button class="btn btn-sm text-white px-3 py-2 d-flex align-items-center gap-2 border border-white border-opacity-10"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    style="background: rgba(255,255,255,0.05); border-radius: 8px; min-height: 42px;"
+                                    onmouseover="this.style.background='rgba(255,255,255,0.1)'"
+                                    onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+                                <i class="bi bi-calendar3 opacity-75"></i>
+                                <span class="fw-medium">@selectedMonthName @Model.SelectedYear</span>
+                                <i class="bi bi-chevron-down small opacity-50"></i>
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end custom-dropdown-menu shadow-lg border border-white border-opacity-10 py-1 bg-dark"
+                                style="max-height: 300px; overflow-y: auto; min-width: 190px;">
+                                @foreach (var option in Model.AvailableMonths)
+                                {
+                                    var parts = option.Value.Split('-');
+                                    var m = int.Parse(parts[0]);
+                                    var y = int.Parse(parts[1]);
+                                    var monthName = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m);
+                                    var isSelected = m == Model.SelectedMonth && y == Model.SelectedYear;
+
+                                    <li>
+                                        <button type="submit"
+                                                name="monthYear"
+                                                value="@option.Value"
+                                                class="custom-dropdown-item py-2 px-3 w-100 text-start @(isSelected ? "custom-dropdown-item--active" : "")">
+                                            @monthName @y
+                                        </button>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </form>
+
+                    <!-- Add Task -->
+                    <a asp-action="Create"
+                           class="btn text-white fw-semibold px-4 py-2 d-inline-flex align-items-center justify-content-center gap-2 transition-all"
+                           style="
+                        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                        border: none;
+                        border-radius: 8px;
+                        min-height: 42px;"
+                           onmouseover="this.style.filter='brightness(1.15)'; this.style.transform='translateY(-1px)'"
+                           onmouseout="this.style.filter='none'; this.style.transform='translateY(0)'"
+                           onmousedown="this.style.transform='translateY(1px)'">
+                        <i class="bi bi-plus-lg"></i>
+                        Add Task
+                    </a>
+
+                    <!-- Divider -->
+                    <div class="vr bg-white opacity-20 d-none d-lg-block" style="height:24px;"></div>
+
+                    <!-- Logout -->
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                        <button type="submit"
+                                class="btn d-flex align-items-center justify-content-center rounded-circle"
+                                title="Logout"
+                                style="
+                            width: 42px;
+                            height: 42px;
+                            background: rgba(255,255,255,0.05);
+                            border: 1px solid rgba(255,255,255,0.10);
+                            color: #ffffff;
+                            transition: all 0.2s ease;"
+                                onmouseover="
+                            this.style.background='rgba(239,68,68,0.15)';
+                            this.style.borderColor='rgba(239,68,68,0.35)';
+                            this.style.color='#ef4444';"
+                                onmouseout="
+                            this.style.background='rgba(255,255,255,0.05)';
+                            this.style.borderColor='rgba(255,255,255,0.10)';
+                            this.style.color='#ffffff';">
+                            <i class="bi bi-box-arrow-right"></i>
                         </button>
+                    </form>
 
-                        <ul class="dropdown-menu dropdown-menu-end custom-dropdown-menu shadow"
-                            style="max-height: 300px; overflow-y: auto; width: 180px;">
-                            @foreach (var option in Model.AvailableMonths)
-                            {
-                                var parts = option.Value.Split('-');
-                                var m = int.Parse(parts[0]);
-                                var y = int.Parse(parts[1]);
-                                var monthName = System.Globalization.CultureInfo
-                                    .CurrentCulture.DateTimeFormat.GetMonthName(m);
-                                var isSelected = m == Model.SelectedMonth && y == Model.SelectedYear;
-
-                                <li>
-                                    <button type="submit"
-                                            name="monthYear"
-                                            value="@option.Value"
-                                            class="custom-dropdown-item @(isSelected ? "custom-dropdown-item--active" : "")">
-                                        @monthName @y
-                                    </button>
-                                </li>
-                            }
-                        </ul>
-                    </div>
-                </form>
-
-                <a asp-action="Create"
-                   class="btn text-white fw-semibold px-4 py-2 d-inline-flex align-items-center gap-2 shadow"
-                   style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border: none; border-radius: 10px; font-size: 0.9rem; transition: opacity 0.2s;"
-                   onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
-                    <i class="bi bi-plus-lg"></i> Add Task Manually
-                </a>
+                </div>
             </div>
+
         </div>
 
         <!-- ── STATS ── -->
@@ -120,13 +156,11 @@
         </div>
 
         <!-- ── INFO BANNER ── -->
-        <div class="card border-0 p-3 rounded-3 mb-5"
-             style="background: rgba(99,102,241,0.06); border: 1px solid rgba(99,102,241,0.15) !important;">
+        <div class="card border-0 p-3 rounded-3 mb-5" style="background: rgba(99,102,241,0.06); border: 1px solid rgba(99,102,241,0.15) !important;">
             <div class="small text-secondary d-flex align-items-center flex-wrap gap-2">
                 <span class="badge bg-info bg-opacity-10 text-info px-2 py-1">Daily Update</span>
                 <span>
-                    PointSync checks for new work every morning at
-                    <span class="text-white fw-medium">3:00 AM Pacific</span>
+                    PointSync checks for new work every morning at <span class="text-white fw-medium">3:00 AM Pacific</span>
                 </span>
             </div>
         </div>
@@ -150,7 +184,6 @@
 <form id="shared-delete-form" method="post" action="" style="display: none;">
     @Html.AntiForgeryToken()
 </form>
-
 
 <div id="delete-toast" class="delete-toast" role="alertdialog" aria-modal="true" aria-labelledby="delete-toast-title">
     <div class="delete-toast-inner">
@@ -177,10 +210,10 @@
             _pendingUrl = url;
             const title = document.getElementById('delete-toast-title');
             if (title) title.textContent = 'Delete ' + taskLabel + '?';
-
+            
             const toast = document.getElementById('delete-toast');
             toast.classList.add('toast-visible');
-
+            
             clearTimeout(_autoHideTimer);
             _autoHideTimer = setTimeout(hideDeleteToast, 6000);
         };
