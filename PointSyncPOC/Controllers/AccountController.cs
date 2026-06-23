@@ -58,5 +58,12 @@ namespace PointSyncPOC.Controllers
 
             return RedirectToAction("Index", "Dashboard");
         }
+
+        [HttpPost]
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Login", "Account");
+        }
     }
 }
