@@ -82,9 +82,32 @@ namespace PointSyncPOC.Services
                 {
                     var pacificTime = TimeZoneInfo.ConvertTimeFromUtc(d, pacific);
                     var adjusted = pacificTime.AddHours(-3);
-                    return new { adjusted.Year, adjusted.Month };
+
+                    return new
+                    {
+                        adjusted.Year,
+                        adjusted.Month
+                    };
                 })
                 .Distinct()
+                .ToList();
+
+            // Always include the current reporting month
+            var nowPacific = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, pacific);
+            var adjustedNow = nowPacific.AddHours(-3);
+
+            if (!availableMonths.Any(m =>
+                m.Year == adjustedNow.Year &&
+                m.Month == adjustedNow.Month))
+            {
+                availableMonths.Add(new
+                {
+                    Year = adjustedNow.Year,
+                    Month = adjustedNow.Month
+                });
+            }
+
+            availableMonths = availableMonths
                 .OrderByDescending(x => x.Year)
                 .ThenByDescending(x => x.Month)
                 .ToList();
